@@ -113,7 +113,7 @@ class FargateDeployment(AbstractDeployment):
         fallback_script = " && ".join(fallback_commands)
         # Wrap the entire command in bash -c to ensure timeout applies to everything
         inner_command = f"{main_command} || ( {fallback_script} )"
-        full_command = f"timeout {self._config.container_timeout}s bash -c '{inner_command}'"
+        full_command = f"timeout {self._config.container_timeout}s bash -c 'export DEBIAN_FRONTEND=noninteractive TZ=UTC; {inner_command}'"
         assert full_command.startswith("timeout "), "command must start with timeout!"
         return [full_command]
 

@@ -85,6 +85,7 @@ class _ImageBuilder:
             raise ValueError(msg) from e
 
     def ensure_pipx_installed(self, image: modal.Image) -> modal.Image:
+        image = image.env({"DEBIAN_FRONTEND": "noninteractive", "TZ": "UTC"})
         image = image.apt_install("pipx")
         return image.run_commands("pipx ensurepath")
 

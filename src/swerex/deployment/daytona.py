@@ -66,7 +66,7 @@ class DaytonaDeployment(AbstractDeployment):
         fallback_script = " && ".join(fallback_commands)
         # Wrap the entire command in bash -c to ensure timeout applies to everything
         inner_command = f"{main_command} || ( {fallback_script} )"
-        return f"timeout {self._config.container_timeout}s bash -c '{inner_command}'"
+        return f"timeout {self._config.container_timeout}s bash -c 'export DEBIAN_FRONTEND=noninteractive TZ=UTC; {inner_command}'"
 
     async def is_alive(self, *, timeout: float | None = None) -> IsAliveResponse:
         """Checks if the runtime is alive.

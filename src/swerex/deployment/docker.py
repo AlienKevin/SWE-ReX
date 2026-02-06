@@ -156,6 +156,7 @@ class DockerDeployment(AbstractDeployment):
             "ARG BASE_IMAGE\n\n"
             # Build stage for standalone Python
             f"FROM {platform_arg} python:3.11.9-slim-bookworm AS builder\n"
+            "ENV DEBIAN_FRONTEND=noninteractive TZ=UTC\n"
             # Install build dependencies
             "RUN apt-get update && apt-get install -y \\\n"
             "    wget \\\n"
@@ -178,6 +179,7 @@ class DockerDeployment(AbstractDeployment):
             "    ldconfig\n\n"
             # Production stage
             f"FROM {platform_arg} $BASE_IMAGE\n"
+            "ENV DEBIAN_FRONTEND=noninteractive TZ=UTC\n"
             # Ensure we have the required runtime libraries
             "RUN apt-get update && apt-get install -y \\\n"
             "    libc6 \\\n"
@@ -254,6 +256,10 @@ class DockerDeployment(AbstractDeployment):
             *rm_arg,
             "-p",
             f"{self._config.port}:8000",
+            "-e",
+            "DEBIAN_FRONTEND=noninteractive",
+            "-e",
+            "TZ=UTC",
             *platform_arg,
             *self._config.docker_args,
             "--name",
